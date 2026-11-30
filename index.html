@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fridgie Field Assistant</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#0a0a0b;--card:#1a1b1d;--card2:#26272a;--line:#34363a;--ink:#f2f2f3;--muted:#9a9ea5;--ac:#ff7a1a;--acink:#1a0b00;--err:#ff6b5a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+header h1{font-size:20px;font-weight:800;margin:0;letter-spacing:-.01em;flex:1}
+header h1 b{color:var(--ac)}
+#back{min-height:44px;min-width:44px;font:inherit;font-size:22px;color:var(--ink);background:none;border:0;display:none}
+#view{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.pad{padding:16px 14px;display:flex;flex-direction:column;gap:12px}
+h2{margin:0;font-size:24px;letter-spacing:-.02em;line-height:1.2}
+.muted{color:var(--muted);margin:0;font-size:15px}
+.card{display:block;width:100%;text-align:left;padding:16px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ac);border-radius:12px;cursor:pointer}
+.card strong{display:block;font-size:19px}
+.card span{color:var(--muted);font-size:15px}
+.card:active,.card:focus-visible{background:var(--card2);outline:none}
+.btn,.ghost{min-height:52px;padding:0 18px;font:inherit;font-weight:800;border-radius:10px;cursor:pointer;border:2px solid var(--ac)}
+.btn{background:var(--ac);color:var(--acink);flex:1}
+.ghost{background:none;color:var(--ink);border-color:var(--line);flex:1}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;font:inherit;font-weight:700;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:22px;cursor:pointer}
+textarea{width:100%;font:inherit;padding:12px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;resize:none}
+textarea:focus-visible{outline:none;border-color:var(--ac)}
+#log{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:92%;padding:10px 13px;border-radius:12px 12px 12px 3px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--ac);color:var(--acink);border-color:transparent;border-radius:12px 12px 3px 12px}
+.msg.err{border-color:var(--err);color:var(--err)}
+.msg.wait{color:var(--muted)}
+.msg img,.th img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block}
+.th{display:flex;gap:6px;flex-wrap:wrap}
+.th div{position:relative}
+.th button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:12px;border:0;background:var(--err);color:#000;font-weight:800}
+.comp{padding:8px 10px;border-top:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:8px}
+.comp textarea{min-height:56px;max-height:160px;width:100%}
+.bar{display:flex;align-items:center;gap:8px}
+.sp{flex:1}
+.comp .th img{width:44px;height:44px}
+.plus{position:relative}
+.menu{position:absolute;left:0;bottom:56px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;min-width:170px;z-index:5}
+.menu[hidden]{display:none}
+.menu button{min-height:48px;text-align:left;padding:0 12px;font:inherit;font-weight:700;color:var(--ink);background:none;border:0;border-radius:8px}
+.menu button:active{background:var(--line)}
+.ib{min-height:48px;min-width:56px;padding:0 10px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.note{padding:4px 14px 8px;font-size:12px;color:var(--muted);background:var(--card)}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card)}
+nav button{flex:1;min-height:56px;font:inherit;font-weight:700;color:var(--muted);background:none;border:0;border-top:3px solid transparent}
+nav button.on{color:var(--ac);border-top-color:var(--ac)}
+.item{display:flex;gap:8px;align-items:stretch}
+.item .card{flex:1}
+.del{min-width:52px;font:inherit;color:var(--err);background:var(--card);border:1px solid var(--line);border-radius:12px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+summary{min-height:52px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+details div{padding:0 0 12px;color:#d8dadd}
+details ul,details ol{margin:6px 0;padding-left:20px}
+dialog{border:2px solid var(--ac);border-radius:12px;background:var(--card);color:var(--ink);padding:20px;max-width:340px}
+dialog input{width:100%;min-height:48px;font:inherit;padding:10px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Back">‹</button><h1>Fridgie <b>field assistant</b></h1></header>
+<main id="view"></main>
+<nav id="nav">
+  <button data-t="home">New chat</button><button data-t="saved">Saved</button><button data-t="ref">Reference</button>
+</nav>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<input id="pic" type="file" accept="image/*" multiple hidden>
+<dialog id="d"><strong>Enter access code</strong><input id="code" type="password" autocomplete="off" aria-label="Access code"><button class="btn" id="ok" style="width:100%">Continue</button></dialog>
+
+<script>
+const $ = s => document.querySelector(s), v = $("#view");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const GASES = ["R134a","R404A","R407C","R410A","R32","R290","R600a","R744"];
+const FLOWS = {
+  fault: { title:"Fault finding", labels:["Unit","Refrigerant","Symptoms","Readings"], qs:[
+    { q:"What’s the unit type and model?", ph:"e.g. coolroom, 2 door display fridge, model if you have it" },
+    { q:"What type of gas?", ph:"Refrigerant (on the data plate)", chips:GASES },
+    { q:"What are the symptoms or problems?", ph:"What’s it doing, and since when?" },
+    { q:"What readings do you have?", ph:"Suction and discharge pressure, temps, amps. Skip if none yet." } ]},
+  code: { title:"Error code", labels:["Brand and unit","Model","Error code","When it appears","Already checked"], qs:[
+    { q:"What brand and unit is it?", ph:"e.g. condensing unit, controller, split system" },
+    { q:"What’s the model number?", ph:"Type it, or attach a photo of the data plate" },
+    { q:"What error code is showing?", ph:"Exact code as shown. A photo of the display works too." },
+    { q:"When does it appear?", ph:"At startup, during defrost, after running a while…" },
+    { q:"What have you already checked?", ph:"Skip if nothing yet." } ]},
+  decode: { title:"Decode model or serial", labels:["Brand","Number","Wanted"], qs:[
+    { q:"What brand is it?", ph:"e.g. the manufacturer on the plate" },
+    { q:"What’s the model or serial number?", ph:"Type it, or attach a photo of the plate" },
+    { q:"What do you want to know?", ph:"Age, capacity, refrigerant, spec. Skip if unsure." } ]}
+};
+let code = ""; try { code = localStorage.getItem("fridgie_code") || ""; } catch (e) {}
+let chats = []; try { chats = JSON.parse(localStorage.getItem("fridgie_chats") || "[]"); } catch (e) {}
+const persist = () => { try { localStorage.setItem("fridgie_chats", JSON.stringify(chats.slice(0,30).map(c => ({ id:c.id, mode:c.mode, ts:c.ts, messages:c.messages.map(m => ({ role:m.role, content:m.content })) })))); } catch (e) {} };
+let cur = null, step = 0, ans = [], pics = [];
+
+function show(view, nav, back) {
+  $("#back").style.display = back ? "block" : "none";
+  $("#nav").style.display = nav ? "flex" : "none";
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === nav));
+  v.scrollTop = 0; view();
+}
+const go = t => { pics.length = 0; ({ home:()=>show(homeV,"home"), saved:()=>show(savedV,"saved"), ref:()=>show(refV,"ref") })[t](); };
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(b.dataset.t));
+$("#back").onclick = () => {
+  if (cur && cur.flow && step > 0 && !cur.messages.length) { ans[step] = ($("#a")||{}).value || ""; step--; show(flowV,null,true); }
+  else go(cur && cur.messages.length ? "saved" : "home");
+};
+
+function homeV() {
+  v.innerHTML = `<div class="pad"><h2>What are you working on?</h2><p class="muted">Pick one and I’ll ask a few quick questions.</p>
+  <button class="card" data-m="fault"><strong>Fault finding</strong><span>Diagnose a unit that’s not performing</span></button>
+  <button class="card" data-m="code"><strong>Error codes</strong><span>Work out what a code means and what to check</span></button>
+  <button class="card" data-m="decode"><strong>Model or serial decode</strong><span>Age, spec and details from a plate</span></button>
+  <button class="card" data-m="chat"><strong>Chat with the AI</strong><span>Ask anything, attach photos</span></button></div>`;
+  v.querySelectorAll(".card").forEach(b => b.onclick = () => start(b.dataset.m));
+}
+function start(m) {
+  cur = { id:Date.now(), mode:m, ts:Date.now(), messages:[], flow:m !== "chat" }; pics.length = 0;
+  if (m === "chat") show(chatV, null, true); else { step = 0; ans = []; show(flowV, null, true); }
+}
+function photoRow(id) {
+  const el = $(id); if (!el) return;
+  el.innerHTML = pics.map((p,i) => `<div><img alt="Attached photo" src="data:image/jpeg;base64,${p}"><button data-i="${i}" aria-label="Remove photo">×</button></div>`).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => { pics.splice(+b.dataset.i,1); photoRow(id); });
+}
+let after = () => {};
+async function shrink(f) {
+  const url = URL.createObjectURL(f), im = new Image(); im.src = url; await im.decode();
+  const s = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+  c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+  c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  return c.toDataURL("image/jpeg", .8).split(",")[1];
+}
+for (const id of ["#cam", "#pic"]) $(id).onchange = async e => {
+  for (const f of [...e.target.files].slice(0, 3 - pics.length)) { try { pics.push(await shrink(f)); } catch (x) { alert("Couldn’t read that photo. Try another."); } }
+  e.target.value = ""; after();
+};
+function photoBtns() { return `<div class="plus"><button class="ib" id="pl" aria-label="Add photo" style="font-size:26px">+</button><div class="menu" id="mn" hidden><button id="bc">Take photo</button><button id="bp">Choose photo</button></div></div>`; }
+function bindPhoto(rowId) {
+  const mn = $("#mn"), pick = id => { mn.hidden = true; if (pics.length >= 3) { alert("Up to 3 photos per message."); return; } $(id).click(); };
+  $("#pl").onclick = () => { mn.hidden = !mn.hidden; };
+  $("#bc").onclick = () => pick("#cam"); $("#bp").onclick = () => pick("#pic");
+  after = () => photoRow(rowId); photoRow(rowId);
+}
+
+function flowV() {
+  const f = FLOWS[cur.mode], q = f.qs[step], last = step === f.qs.length - 1;
+  v.innerHTML = `<div class="pad"><p class="muted">${f.title}: question ${step+1} of ${f.qs.length}</p><h2>${q.q}</h2>
+  ${q.chips ? `<div class="chips">${q.chips.map(c => `<button class="chip">${c}</button>`).join("")}</div>` : ""}
+  <textarea id="a" rows="3" placeholder="${esc(q.ph||"")}">${esc(ans[step]||"")}</textarea>
+  <div class="bar">${photoBtns()}<div class="th" id="pp"></div></div>
+  <div class="row"><button class="ghost" id="skip">Skip</button><button class="btn" id="next">${last ? "Send" : "Next"}</button></div></div>`;
+  bindPhoto("#pp");
+  v.querySelectorAll(".chip").forEach(c => c.onclick = () => { $("#a").value = c.textContent; });
+  const adv = skip => {
+    ans[step] = skip ? "" : $("#a").value.trim();
+    if (!last) { step++; flowV(); v.scrollTop = 0; return; }
+    const text = f.title + "\n" + f.qs.map((_, i) => ans[i] ? `${f.labels[i]}: ${ans[i]}` : "").filter(Boolean).join("\n");
+    const imgs = pics.splice(0); cur.flow = false; show(chatV, null, true); send(text, imgs);
+  };
+  $("#skip").onclick = () => adv(true); $("#next").onclick = () => adv(false);
+}
+
+function chatV() {
+  v.innerHTML = `<div id="log"></div><div class="comp"><textarea id="q" rows="2" placeholder="Describe the problem…" aria-label="Message"></textarea><div class="bar">${photoBtns()}<div class="th" id="pp"></div><span class="sp"></span><button class="btn" id="s" style="flex:none;min-width:96px">Send</button></div></div>
+  <div class="note">Guidance only. Follow manufacturer instructions, regulations and site safety rules.</div>`;
+  bindPhoto("#pp"); drawLog();
+  $("#s").onclick = () => { const t = $("#q").value.trim(); if (!t && !pics.length) return; $("#q").value = ""; send(t || "(see photo)", pics.splice(0)); };
+}
+function drawLog(wait) {
+  const L = $("#log"); if (!L) return; L.innerHTML = "";
+  if (!cur.messages.length) bubble(L, "What’s the job? Describe it or attach a photo.", "");
+  cur.messages.forEach(m => bubble(L, m.content, m.role === "user" ? "me" : "", m.imgs));
+  if (wait) bubble(L, wait.t, wait.c);
+  L.scrollTop = L.scrollHeight;
+}
+function bubble(L, text, cls, imgs) {
+  const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text;
+  if (imgs && imgs.length) { const t = document.createElement("div"); t.className = "th"; t.innerHTML = imgs.map(p => `<img alt="Attached photo" src="data:image/jpeg;base64,${p}">`).join(""); d.prepend(t); }
+  L.appendChild(d);
+}
+function gate(cb) { $("#d").showModal(); $("#ok").onclick = () => { code = $("#code").value.trim(); try { localStorage.setItem("fridgie_code", code); } catch (e) {} $("#d").close(); cb(); }; }
+async function send(text, imgs) {
+  if (!code) { gate(() => send(text, imgs)); return; }
+  cur.messages.push({ role:"user", content: text + (imgs.length ? ` [${imgs.length} photo${imgs.length > 1 ? "s" : ""}]` : ""), imgs });
+  if (!chats.includes(cur)) chats.unshift(cur);
+  cur.ts = Date.now(); persist(); drawLog({ t:"Thinking…", c:"wait" });
+  const btn = $("#s"); if (btn) btn.disabled = true;
+  const fail = msg => {
+    const m = cur.messages.pop(); persist();
+    if (m && $("#q")) { $("#q").value = text; pics.push(...imgs); photoRow("#pp"); }
+    drawLog({ t:msg, c:"err" }); if (btn) btn.disabled = false;
+  };
+  try {
+    const recent = cur.messages.slice(-12); let lastPic = -1;
+    recent.forEach((m, i) => { if (m.imgs && m.imgs.length) lastPic = i; });
+    const body = recent.map((m, i) => ({ role:m.role, content:m.content, images:(i === lastPic) ? m.imgs : undefined }));
+    const r = await fetch("/api/chat", { method:"POST", headers:{ "Content-Type":"application/json", "x-invite-code":code }, body:JSON.stringify({ messages:body, debug:/[?&]debug/.test(location.search) }) });
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 401) { try { localStorage.removeItem("fridgie_code"); } catch (e) {} code = ""; return fail("That access code wasn’t accepted. Tap Send to enter it again."); }
+    if (!r.ok) return fail(data.error || "Something went wrong. Check your signal and try again.");
+    cur.messages.push({ role:"assistant", content:data.reply }); cur.ts = Date.now(); persist(); drawLog();
+    if (btn) btn.disabled = false;
+  } catch (e) { fail("No connection. Check your signal and try again."); }
+}
+
+function savedV() {
+  const items = chats.slice().sort((a, b) => b.ts - a.ts);
+  v.innerHTML = `<div class="pad"><button class="btn" id="nc">New chat</button>${items.length ? "" : `<p class="muted">No saved chats yet. Chats are saved on this phone as you go.</p>`}
+  ${items.map(c => { const first = (c.messages[0] || {}).content || "Chat"; return `<div class="item"><button class="card" data-o="${c.id}"><strong>${esc(first.split("\n")[0].slice(0,50))}</strong><span>${new Date(c.ts).toLocaleString([], { dateStyle:"medium", timeStyle:"short" })}</span></button><button class="del" data-d="${c.id}" aria-label="Delete chat">Delete</button></div>`; }).join("")}</div>`;
+  $("#nc").onclick = () => go("home");
+  v.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { cur = chats.find(c => c.id == b.dataset.o); pics.length = 0; show(chatV, null, true); });
+  v.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { if (confirm("Delete this chat?")) { chats = chats.filter(c => c.id != b.dataset.d); persist(); savedV(); } });
+}
+
+function refV() {
+  v.innerHTML = `<div class="pad"><h2>Quick reference</h2><p class="muted">Works without signal. Always confirm against the manufacturer’s documentation.</p>
+  <details><summary>Superheat</summary><div><ol><li>Read suction pressure at the compressor and find the matching saturation temperature for that refrigerant.</li><li>Measure suction line temperature near the same point.</li><li>Superheat = suction line temperature − saturation temperature.</li><li>Compare with the manufacturer’s target for that system.</li></ol></div></details>
+  <details><summary>Subcooling</summary><div><ol><li>Read liquid line (or high side) pressure and find the saturation temperature.</li><li>Measure liquid line temperature near the condenser outlet.</li><li>Subcooling = saturation temperature − liquid line temperature.</li><li>Compare with the manufacturer’s target.</li></ol></div></details>
+  <details><summary>General checking order</summary><div><ul><li>Power supply, isolators, breakers, control settings</li><li>Airflow: coils clean, fans turning, no blockages or ice</li><li>Temperatures and pressures against normal operation</li><li>Sensors, defrost components, contactors, relays</li><li>Refrigerant circuit: restrictions, leaks, charge</li><li>Compressor last, after the cheaper checks</li></ul></div></details>
+  <details><summary>Before you start: safety</summary><div><ul><li>Isolate and lock out before opening electrical or moving parts</li><li>Check the refrigerant and its safety class, including flammable gases</li><li>Use correct PPE, ventilation and recovery equipment</li><li>Don’t vent refrigerant. Work needing a licence is for licensed people only</li><li>Working at heights or in cool rooms: tell someone and check exits</li></ul></div></details>
+  <details><summary>Add your own</summary><div>Pressure and temperature charts and brand code lists should come from verified sources. They can be added to this page later.</div></details></div>`;
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+go("home");
+</script>
+</body>
+</html>
